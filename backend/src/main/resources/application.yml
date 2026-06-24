@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: GRADE_SESSION
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: university-grade-system
+
+  datasource:
+    url: jdbc:sqlite:${SQLITE_PATH:./data/grade_system.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1   # SQLite单文件锁, 必须限制连接数
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: none    # 由 data.sql + schema.sql 初始化
+    show-sql: false
+    open-in-view: false
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+        format_sql: true
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+      platform: sqlite
+
+  session:
+    store-type: none   # 使用 Tomcat 默认内存 HttpSession
+
+logging:
+  level:
+    root: INFO
+    com.university: DEBUG
+    org.hibernate.SQL: WARN
+
+app:
+  jwt:
+    secret: ${APP_SECRET:ThisIsAVerySecretKeyForSessionManagementDemo}

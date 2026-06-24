@@ -1,0 +1,38 @@
+services:
+  # ---------- 后端 (Spring Boot + SQLite) ----------
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    container_name: grade-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SQLITE_PATH=/app/data/grade_system.db
+      - TZ=Asia/Shanghai
+    volumes:
+      - grade-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ---------- 前端 (Vue3 + Nginx) ----------
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    container_name: grade-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  grade-data:
+    driver: local

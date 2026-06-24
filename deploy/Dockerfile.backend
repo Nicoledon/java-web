@@ -1,0 +1,10 @@
+# ============ 后端 Dockerfile (仅运行时) ============
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN mkdir -p data
+COPY backend/target/grade-system.jar app.jar
+COPY backend/src/main/resources/db/schema.sql /app/schema.sql
+COPY backend/src/main/resources/db/data.sql /app/data.sql
+EXPOSE 8080
+ENV SQLITE_PATH=/app/data/grade_system.db
+ENTRYPOINT ["java", "-jar", "app.jar"]
